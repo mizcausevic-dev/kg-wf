@@ -66,6 +66,61 @@ Repeated items (FAQ questions, breadcrumb links, HowTo steps) each carry `data-k
 
 Verify live pages in Google's Rich Results Test before shipping. That check is manual; CI validates structure, not Google's acceptance.
 
+## Module: theme
+
+FOUC-safe dark mode and a 7-theme token switcher. Two pieces work together.
+
+Piece 1: the inline head boot. Paste this INLINE in Webflow's head code, before any styles that depend on tokens. It must stay synchronous; the deferred bundle runs too late to stop the first-paint flash.
+
+```html
+<script>
+(function () {
+  try {
+    var d = document.documentElement;
+    var t = localStorage.getItem('kg-theme') || 'bento';
+    var m = localStorage.getItem('kg-mode');
+    if (!m) {
+      m = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark' : 'light';
+    }
+    d.setAttribute('data-theme', t);
+    d.setAttribute('data-mode', m);
+  } catch (e) { /* storage blocked: CSS defaults apply */ }
+})();
+</script>
+```
+
+Piece 2: the `theme` module in the bundle wires controls and persistence:
+
+- any element with `data-kg-theme-toggle` flips light/dark and persists `kg-mode`
+- any element with `data-kg-theme-set="cosmic"` sets `data-theme` and persists `kg-theme`
+- `window.KGWF.setTheme(theme)` and `window.KGWF.setMode(mode)` for custom wiring
+- every change emits a `kg:theme-change` CustomEvent with `{ theme, mode }`
+
+Theme prefs are functional, not tracking. They persist regardless of the consent gate, and storage writes never throw in Private mode.
+
+Token CSS: paste into site custom CSS (or bring your own tokens; the module only swaps the two `<html>` attributes).
+
+```css
+[data-theme="bento"][data-mode="light"]  { --bg:#faf7f2; --surface:#ffffff; --text:#1c1917; --muted:#78716c; --border:#e7e0d8; --accent:#c2410c; --accent2:#0f766e; }
+[data-theme="bento"][data-mode="dark"]   { --bg:#171412; --surface:#221e1b; --text:#f5f0ea; --muted:#a8a29e; --border:#3b342e; --accent:#fb923c; --accent2:#2dd4bf; }
+[data-theme="cosmic"][data-mode="light"] { --bg:#f5f3ff; --surface:#ffffff; --text:#1e1b4b; --muted:#6d28d9; --border:#ddd6fe; --accent:#7c3aed; --accent2:#db2777; }
+[data-theme="cosmic"][data-mode="dark"]  { --bg:#0f0a1f; --surface:#1e1533; --text:#ede9fe; --muted:#a78bfa; --border:#3730a3; --accent:#a855f7; --accent2:#f472b6; }
+[data-theme="swiss"][data-mode="light"]  { --bg:#ffffff; --surface:#f4f4f5; --text:#09090b; --muted:#52525b; --border:#d4d4d8; --accent:#dc2626; --accent2:#0a0a0a; }
+[data-theme="swiss"][data-mode="dark"]   { --bg:#0a0a0a; --surface:#18181b; --text:#fafafa; --muted:#a1a1aa; --border:#3f3f46; --accent:#ef4444; --accent2:#fafafa; }
+[data-theme="aqua"][data-mode="light"]   { --bg:#ecfeff; --surface:#ffffff; --text:#164e63; --muted:#0e7490; --border:#a5f3fc; --accent:#0891b2; --accent2:#2563eb; }
+[data-theme="aqua"][data-mode="dark"]    { --bg:#083344; --surface:#0e4a5e; --text:#e0f2fe; --muted:#67e8f9; --border:#155e75; --accent:#22d3ee; --accent2:#60a5fa; }
+[data-theme="pop"][data-mode="light"]    { --bg:#fffbeb; --surface:#ffffff; --text:#111827; --muted:#6b7280; --border:#fde68a; --accent:#e11d48; --accent2:#2563eb; }
+[data-theme="pop"][data-mode="dark"]     { --bg:#1c1917; --surface:#292524; --text:#fef3c7; --muted:#d6d3d1; --border:#57534e; --accent:#fb7185; --accent2:#93c5fd; }
+[data-theme="steel"][data-mode="light"]  { --bg:#f8fafc; --surface:#ffffff; --text:#0f172a; --muted:#64748b; --border:#cbd5e1; --accent:#334155; --accent2:#0369a1; }
+[data-theme="steel"][data-mode="dark"]   { --bg:#0f172a; --surface:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --border:#334155; --accent:#94a3b8; --accent2:#38bdf8; }
+[data-theme="parch"][data-mode="light"]  { --bg:#fdf6e3; --surface:#fffcf2; --text:#433422; --muted:#8a7a5c; --border:#e8dcc3; --accent:#8f3e24; --accent2:#3d6b35; }
+[data-theme="parch"][data-mode="dark"]   { --bg:#221c10; --surface:#2d2617; --text:#efe6d0; --muted:#b3a684; --border:#4a4028; --accent:#d98d62; --accent2:#8fb573; }
+
+html { background: var(--bg); }
+body { background: var(--bg); color: var(--text); }
+```
+
 ## Development
 
 ```
