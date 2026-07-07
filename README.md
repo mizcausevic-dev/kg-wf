@@ -121,6 +121,35 @@ html { background: var(--bg); }
 body { background: var(--bg); color: var(--text); }
 ```
 
+## Module: triggers
+
+Fires an action on an element you already designed, when the visitor shows a behavioral signal. No imported popup UI.
+
+```html
+<div data-kg-trigger="exit-intent" data-kg-action="addclass:is-open" data-kg-target="#promo"></div>
+```
+
+Trigger values:
+
+| Trigger | Fires when |
+| --- | --- |
+| `exit-intent` | desktop: pointer crosses the top viewport edge after being inside the page. Mobile fallback: fast upward flick or back-button attempt |
+| `scroll:NN` | scrolled past NN percent of the document (e.g. `scroll:50`) |
+| `idle:MS` | MS milliseconds with no pointer, key, scroll, or touch input (e.g. `idle:8000`) |
+| `rage-click` | 3 or more clicks within 800ms inside a 40px radius |
+
+Action values (applied to `data-kg-target`, or to the trigger element itself when no target is set):
+
+| Action | Effect |
+| --- | --- |
+| `show` | removes the `kg-hidden` class and clears `display:none` |
+| `hide` | sets `display:none` |
+| `addclass:NAME` | adds a class |
+| `removeclass:NAME` | removes a class |
+| `emit:EVENTNAME` | dispatches `kg:EVENTNAME` on window for your own JS |
+
+`data-kg-once="true"` (the default) fires once per session, tracked with a sessionStorage flag keyed by target. `data-kg-once="false"` re-arms every time. The session flag write respects the consent gate and never throws in Private mode; the visible action itself is plain UI and always runs.
+
 ## Development
 
 ```

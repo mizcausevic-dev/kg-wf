@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>kg-wf demo: triggers module</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; }
+    .lane { position: fixed; top: 1rem; right: 1rem; width: 260px; display: grid; gap: .5rem; }
+    .box { border: 2px solid #999; border-radius: .5rem; padding: .6rem .8rem; background: #fff; }
+    .kg-hidden { display: none; }
+    #scroll-box { border-color: #b45309; opacity: .35; }
+    #scroll-box.is-open { opacity: 1; font-weight: 600; }
+    .tall { height: 4000px; background: linear-gradient(#fafafa, #ddd); }
+  </style>
+</head>
+<body>
+  <h1>triggers module demo</h1>
+  <p>One visible target per trigger type. Scroll halfway, go idle for a second, click one spot three times fast, or push the mouse to the top edge.</p>
+
+  <!-- trigger declarations (invisible wiring elements) -->
+  <div data-kg-trigger="scroll:50" data-kg-action="addclass:is-open" data-kg-target="#scroll-box"></div>
+  <div data-kg-trigger="scroll:50" data-kg-action="emit:scroll-fired" data-kg-target="#scroll-count"></div>
+  <div data-kg-trigger="idle:1000" data-kg-action="emit:idle-fired" data-kg-target="#idle-box"></div>
+  <div data-kg-trigger="rage-click" data-kg-action="emit:rage-fired" data-kg-target="#rage-box"></div>
+  <div data-kg-trigger="exit-intent" data-kg-action="show" data-kg-target="#exit-box"></div>
+  <div data-kg-trigger="exit-intent" data-kg-action="emit:exit-fired" data-kg-target="#exit-count"></div>
+
+  <!-- visible targets -->
+  <div class="lane">
+    <div class="box" id="scroll-box">scroll:50 target</div>
+    <div class="box kg-hidden" id="idle-box">idle:1000 fired</div>
+    <div class="box kg-hidden" id="rage-box">rage-click fired</div>
+    <div class="box kg-hidden" id="exit-box">exit-intent fired</div>
+    <div class="box" id="counts">fires: none</div>
+  </div>
+
+  <div class="tall"></div>
+
+  <script>
+    // Fire counters double as manual QA display and e2e assertion surface.
+    window.__fires = {};
+    ['scroll-fired', 'idle-fired', 'rage-fired', 'exit-fired'].forEach(function (n) {
+      window.addEventListener('kg:' + n, function () {
+        window.__fires[n] = (window.__fires[n] || 0) + 1;
+        var el = { 'idle-fired': 'idle-box', 'rage-fired': 'rage-box' }[n];
+        if (el) document.getElementById(el).classList.remove('kg-hidden');
+        document.getElementById('counts').textContent = 'fires: ' + JSON.stringify(window.__fires);
+      });
+    });
+  </script>
+  <script defer src="../dist/kg-wf.js" data-kg-modules="triggers"></script>
+</body>
+</html>
