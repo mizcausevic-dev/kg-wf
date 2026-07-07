@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>kg-wf demo: crawler module</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    pre { background: #f4f4f0; padding: 1rem; font-size: 12px; overflow-x: auto; }
+    [data-kg-manifest] { border-left: 3px solid #ccc; padding-left: .75rem; margin: .75rem 0; }
+  </style>
+</head>
+<body>
+  <h1>crawler module demo</h1>
+  <p>Two manifest blocks below. The module injects a machine-readable content manifest plus a WebSite entity into the head; both are mirrored here. The /llms.txt and robots pieces are the gen/ toolkit, not client JS.</p>
+
+  <div data-kg-manifest>
+    <h2 data-kg-prop="title">Signed deploys</h2>
+    <p data-kg-prop="description">Why this estate signs every deploy.</p>
+    <a data-kg-prop="url" href="/blog/signed-deploys/">read</a>
+    <span data-kg-prop="type" data-kg-value="article"></span>
+    <time data-kg-prop="published" datetime="2026-06-19">June 19, 2026</time>
+  </div>
+  <div data-kg-manifest>
+    <h2 data-kg-prop="title">Verify</h2>
+    <p data-kg-prop="description">Deploy attestation verifier.</p>
+    <a data-kg-prop="url" href="/verify/">open</a>
+    <span data-kg-prop="type" data-kg-value="tool"></span>
+  </div>
+
+  <h2>Injected manifest</h2>
+  <pre id="out-manifest">(waiting)</pre>
+  <h2>Injected WebSite JSON-LD</h2>
+  <pre id="out-website">(waiting)</pre>
+
+  <script defer src="../dist/kg-wf.js"
+    data-kg-modules="crawler"
+    data-kg-site-name="Kinetic Gain"
+    data-kg-site-url="https://kineticgain.com/"
+    data-kg-search-url="https://kineticgain.com/search?q={search_term_string}"></script>
+  <script>
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        var m = document.getElementById('kg-content-manifest');
+        var w = document.getElementById('kg-wf-website');
+        document.getElementById('out-manifest').textContent =
+          m ? JSON.stringify(JSON.parse(m.textContent), null, 2) : 'none';
+        document.getElementById('out-website').textContent =
+          w ? JSON.stringify(JSON.parse(w.textContent), null, 2) : 'none';
+      }, 50);
+    });
+  </script>
+</body>
+</html>

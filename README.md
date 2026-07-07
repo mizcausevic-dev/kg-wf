@@ -166,6 +166,24 @@ Consent is a hard gate. With `data-kg-consent="required"`, nothing sends and no 
 
 Honesty note: CI validates payload shape and that events really fire in a browser. True field values only exist on real user sessions.
 
+## Kit: crawler (AI-crawler readiness)
+
+Be precise about what runs where. Client JS cannot serve `/llms.txt` or write `robots.txt`. The kit has three parts:
+
+Part A, the `crawler` module (in the bundle): builds a machine-readable content manifest from `[data-kg-manifest]` blocks with `data-kg-prop` children (`title`, `description`, `url`, `type`, `published`, `section`), using the same extraction rules as the schema module, injected as `<script type="application/json" id="kg-content-manifest">` in the head. It also emits a minimal `WebSite` JSON-LD entity (name and url from `data-kg-site-name` / `data-kg-site-url`, optional SearchAction from `data-kg-search-url` with a `{search_term_string}` placeholder).
+
+Part B, the generator (build-time, run locally):
+
+```
+node gen/crawler-gen.mjs your-config.json
+```
+
+Input: a small JSON config (site name, base URL, content entries as `{path, title, summary, section}`, and allow/deny lists of AI user agents). Output to `gen/out/`: `llms.txt` (llmstxt.org format), `robots-append.txt` (UA blocks for GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot), and `content-manifest.json`. Deterministic: same config in, identical bytes out. See `test/fixtures/crawler.config.json` for the shape.
+
+Part C, the Cloudflare Worker template at `gen/worker/llms-worker.js`: serves `/llms.txt` (and `/.well-known/llms.txt`) as text/plain and passes everything else through to the Webflow origin. The exact `wrangler deploy` steps live in the file's header comment. Deployment is a manual step you run; nothing in this repo deploys it.
+
+Honesty note: llms.txt is an emerging, unevenly adopted convention. This kit makes the estate machine-readable and gives a first-mover signal. It does not guarantee any AI crawler honors it. No ranking promises.
+
 ## Development
 
 ```

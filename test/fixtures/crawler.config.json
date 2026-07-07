@@ -1,0 +1,14 @@
+{
+  "name": "Kinetic Gain",
+  "url": "https://kineticgain.com",
+  "summary": "Operator-grade WebOps, FinOps and AI governance services with verifiable evidence.",
+  "content": [
+    { "path": "/services/", "title": "Services", "summary": "The five estate hubs.", "section": "Services" },
+    { "path": "/blog/signed-deploys/", "title": "Signed deploys", "summary": "Why this estate signs every deploy.", "section": "Writing" },
+    { "path": "/verify/", "title": "Verify", "summary": "Deploy attestation verifier.", "section": "Evidence" }
+  ],
+  "agents": {
+    "allow": ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"],
+    "deny": ["CCBot"]
+  }
+}
