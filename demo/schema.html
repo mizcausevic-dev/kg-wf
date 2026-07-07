@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>kg-wf demo: schema module</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    pre { background: #f4f4f0; padding: 1rem; overflow-x: auto; font-size: 12px; }
+    [data-kg-item] { border-left: 3px solid #ccc; padding-left: .75rem; margin: .5rem 0; }
+  </style>
+</head>
+<body>
+  <h1>schema module demo</h1>
+  <p>A fake CMS article and FAQ below. The module reads the rendered DOM and injects combined JSON-LD into the head. The emitted payload is mirrored in the pre block.</p>
+
+  <article data-kg-schema="Article">
+    <h2 data-kg-prop="headline">Q&amp;A: "Fast &amp; Loose" schema on Webflow</h2>
+    <p>by <span data-kg-prop="author">Miz Causevic</span>,
+      <time data-kg-prop="datePublished" datetime="2026-07-07">July 7, 2026</time></p>
+    <img data-kg-prop="image" src="hero.png" alt="" width="120">
+  </article>
+
+  <section data-kg-schema="FAQPage">
+    <h2>FAQ</h2>
+    <div data-kg-item>
+      <h3 data-kg-prop="name">Why read the DOM instead of a JSON embed?</h3>
+      <p data-kg-prop="acceptedAnswer">Webflow HTML-encodes CMS output, which corrupts hand-built JSON. Rendered text is already decoded.</p>
+    </div>
+    <div data-kg-item>
+      <h3 data-kg-prop="name">How do multi-reference fields work?</h3>
+      <p data-kg-prop="acceptedAnswer">Each repeated child node carries data-kg-item and collects into an array.</p>
+    </div>
+  </section>
+
+  <h2>Emitted JSON-LD</h2>
+  <pre id="out">(waiting for module)</pre>
+
+  <script defer src="../dist/kg-wf.js" data-kg-modules="schema" data-kg-debug="true"></script>
+  <script>
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        var el = document.getElementById('kg-wf-jsonld');
+        document.getElementById('out').textContent = el
+          ? JSON.stringify(JSON.parse(el.textContent), null, 2)
+          : 'No JSON-LD emitted.';
+      }, 50);
+    });
+  </script>
+</body>
+</html>
