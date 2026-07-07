@@ -1,0 +1,24 @@
+{
+  "name": "kg-wf",
+  "version": "1.0.0",
+  "description": "KG-WF: namespaced, attribute-driven core and module system for high-quality drop-in Webflow widgets.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --minify --format=iife --outfile=dist/kg-wf.js --sourcemap",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "lint": "eslint src"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "ajv": "^8.20.0",
+    "esbuild": "^0.28.1",
+    "eslint": "^10.6.0",
+    "jsdom": "^29.1.1",
+    "vitest": "^4.1.10"
+  },
+  "dependencies": {
+    "web-vitals": "^5.3.0"
+  }
+}
