@@ -150,6 +150,22 @@ Action values (applied to `data-kg-target`, or to the trigger element itself whe
 
 `data-kg-once="true"` (the default) fires once per session, tracked with a sessionStorage flag keyed by target. `data-kg-once="false"` re-arms every time. The session flag write respects the consent gate and never throws in Private mode; the visible action itself is plain UI and always runs.
 
+## Module: rum
+
+Captures real Core Web Vitals (LCP, CLS, INP) via the vendored web-vitals library (MIT, bundled by esbuild into dist: no runtime fetch) and sends them to a first-party sink. Ratings use the standard thresholds: LCP 2500/4000 ms, CLS 0.1/0.25, INP 200/500 ms.
+
+Default sink is GA4. Each metric pushes a `web_vitals` gtag event with `{ metric_name, metric_value, metric_rating, page_path }`. This requires gtag or GTM already on the page; when absent the module queues and logs a warning, it never throws. GA4 setup: create a custom event report (or BigQuery export) keyed on `web_vitals`, registering `metric_name`, `metric_value`, `metric_rating` as custom dimensions/metrics. Note on EU consent: GA4 Consent Mode v2 (`analytics_storage`) is the complete path; this module's consent gate complements it, it does not replace it.
+
+Custom endpoint instead of GA4: set `data-kg-rum-endpoint="https://your-sink/collect"`. Metrics batch and flush on `visibilitychange: hidden` and `pagehide` via `navigator.sendBeacon`, one JSON payload per event: `{ metric, value, rating, path, ts, conn }`.
+
+Custom events: `window.KGWF.track(name, props)` follows the same path with `type: "event"`.
+
+Element interaction tracking: tag any element with `data-kg-track="label"` and clicks fire a `kg_interaction` event with `{ label, path }` (empty attribute falls back to the element's text, truncated to 60 chars; rapid duplicate clicks debounce at 300ms). This is CMS element analytics through the telemetry layer you already loaded for CWV: tag CMS-bound cards, CTAs, and list items and read the interactions in GA4. One script instead of a second analytics subscription.
+
+Consent is a hard gate. With `data-kg-consent="required"`, nothing sends and no gtag push happens until consent (see Install). Queued metrics flush on grant; if consent never arrives, nothing ever sends.
+
+Honesty note: CI validates payload shape and that events really fire in a browser. True field values only exist on real user sessions.
+
 ## Development
 
 ```
