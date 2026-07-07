@@ -12,6 +12,7 @@ export default [
         location: 'readonly',
         history: 'readonly',
         CustomEvent: 'readonly',
+        AbortController: 'readonly',
         performance: 'readonly',
         setTimeout: 'readonly',
         clearTimeout: 'readonly',

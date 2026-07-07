@@ -16,6 +16,10 @@ Paste this before `</body>` in Webflow site settings (Custom Code, Footer):
 
 Pick modules with a comma list: `data-kg-modules="schema,theme,triggers,rum,crawler"`.
 
+Pinning: `@1` is the moving major alias (fixes flow in automatically), `@1.0.0` pins an exact release. Both serve `dist/kg-wf.js` from jsDelivr off the tagged GitHub repo.
+
+Using the `theme` module? Also paste the inline head-boot snippet from the theme section below into the head; the deferred bundle alone cannot prevent the first-paint flash.
+
 Configuration lives on the same tag as `data-kg-*` attributes. Every attribute passes through camelCased into the runtime config, so `data-kg-rum-endpoint` becomes `config.rumEndpoint`. Recognized core keys:
 
 | Attribute | Values | Default |
